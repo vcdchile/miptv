@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Mi TV</string>
+    <string name="tab_fav">FAVORITOS</string>
+    <string name="tab_all">TODOS LOS CANALES</string>
+    <string name="tab_cats">CATEGORÍAS</string>
+    <string name="search_hint">Buscar canal</string>
+    <string name="search">Buscar</string>
+    <string name="refresh">Actualizar lista</string>
+    <string name="no_playlist">Esta app no tiene una lista configurada.</string>
+    <string name="load_error">No se pudo cargar la lista. Revisa tu conexión y presiona Actualizar.</string>
+    <string name="offline_cached">No se pudo actualizar: mostrando la última lista guardada</string>
+    <string name="updated">Lista actualizada · %1$d canales</string>
+    <string name="no_results">Sin resultados</string>
+    <string name="no_favs">Aún no tienes favoritos.\nMantén presionado un canal (o OK largo en el control) para agregarlo.</string>
+    <string name="fav_added">Agregado a favoritos</string>
+    <string name="fav_removed">Quitado de favoritos</string>
+    <string name="channels_count">%1$d canales</string>
+    <string name="reconnecting">Reconectando… (%1$d/%2$d)</string>
+    <string name="play_error">No se pudo reproducir este canal</string>
+    <string name="admin_title">Administrador</string>
+    <string name="admin_pin_hint">PIN</string>
+    <string name="admin_enter">Entrar</string>
+    <string name="admin_cancel">Cancelar</string>
+    <string name="admin_wrong">PIN incorrecto</string>
+    <string name="admin_unavailable">Función no disponible</string>
+    <string name="admin_change">Cambiar lista</string>
+    <string name="admin_reset">Restablecer lista original</string>
+    <string name="admin_new_url">Nueva URL de la lista</string>
+    <string name="admin_save">Guardar</string>
+    <string name="admin_invalid">URL inválida</string>
+    <string name="admin_saved">Lista cambiada</string>
+    <string name="admin_restored">Lista original restablecida</string>
+</resources>
