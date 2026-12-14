@@ -58,7 +58,7 @@ class ChannelAdapter(
         v.name.text = c.name
         v.fav.visibility = if (isFav(c)) View.VISIBLE else View.GONE
 
-        // Letra de respaldo (como en la app original) mientras no hay logo o si falla la carga.
+        // Letra de respaldo mientras no hay logo o si falla la carga.
         v.letter.text = firstLetter(c.name)
         v.letter.setTextColor(letterColor(c.name))
         v.letter.visibility = View.VISIBLE
@@ -74,7 +74,7 @@ class ChannelAdapter(
                     override fun onLoadFailed(
                         e: GlideException?,
                         model: Any?,
-                        target: Target<Drawable>?,
+                        target: Target<Drawable>,
                         isFirstResource: Boolean
                     ): Boolean {
                         v.letter.visibility = View.VISIBLE
@@ -82,10 +82,10 @@ class ChannelAdapter(
                     }
 
                     override fun onResourceReady(
-                        resource: Drawable?,
-                        model: Any?,
+                        resource: Drawable,
+                        model: Any,
                         target: Target<Drawable>?,
-                        dataSource: DataSource?,
+                        dataSource: DataSource,
                         isFirstResource: Boolean
                     ): Boolean {
                         v.letter.visibility = View.GONE
