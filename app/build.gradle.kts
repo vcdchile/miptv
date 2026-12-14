@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import java.util.Base64
 
 plugins {
@@ -13,14 +14,14 @@ fun cfg(name: String): String =
 
 fun sha256(text: String): String {
     if (text.isEmpty()) return ""
-    return java.security.MessageDigest.getInstance("SHA-256")
-        .digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
+    val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
+    return digest.joinToString("") { b: Byte -> "%02x".format(b) }
 }
 
 // Ofuscación simple (XOR + Base64). Misma clave que en Secret.kt
 fun obfuscate(text: String): String {
     if (text.isEmpty()) return ""
-    val key = "mitv-2026-k".toByteArray()
+    val key = "mitv-2026-k".toByteArray(Charsets.UTF_8)
     val data = text.toByteArray(Charsets.UTF_8)
     val out = ByteArray(data.size) { i -> (data[i].toInt() xor key[i % key.size].toInt()).toByte() }
     return Base64.getEncoder().encodeToString(out)
@@ -55,7 +56,10 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("release")
         }
     }
@@ -64,7 +68,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
 
     buildFeatures {
         buildConfig = true
