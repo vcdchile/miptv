@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0A192E" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Miptv" />
+    <title>Miptv — TV en vivo</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <div id="app" class="app-root">
+      <!-- Intro Splash -->
+      <div id="intro-splash" class="intro-splash" aria-hidden="false">
+        <div class="intro-card">
+          <img src="./icons/icon-512.png" alt="Miptv" class="intro-logo" />
+          <div class="intro-brand">Miptv</div>
+          <div class="intro-sub">Reproductor IPTV en vivo</div>
+          <div id="intro-status" class="intro-status">LOADING...</div>
+        </div>
+      </div>
+
+      <!-- Remote Disabled Screen -->
+      <section id="blocked-screen" class="centered-overlay hidden" aria-live="polite">
+        <div class="modal-card compact-card">
+          <img src="./icons/icon-192.png" alt="Miptv" class="modal-logo" />
+          <div class="blocked-badge">!</div>
+          <h2 class="modal-title">Servicio no disponible</h2>
+          <p id="blocked-message" class="modal-body"></p>
+          <button id="blocked-retry-btn" class="btn btn-primary" type="button">Reintentar</button>
+        </div>
+      </section>
+
+      <!-- Catalog View -->
+      <section id="catalog-view" class="catalog-view">
+        <header class="top-bar">
+          <div class="top-brand">
+            <img src="./icons/icon-192.png" alt="Miptv" class="brand-icon" />
+            <div class="brand-text">
+              <div class="brand-name">Miptv</div>
+              <div id="catalog-meta" class="brand-meta">0 canales</div>
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <div id="search-wrap" class="search-wrap">
+              <button id="search-toggle-btn" class="icon-pill" type="button" title="Buscar canal" aria-label="Buscar canal">
+                <svg viewBox="0 0 24 24" class="ic"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79L20 21.5 21.5 20l-6-6zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              </button>
+              <input id="search-input" class="search-input" type="search" placeholder="Buscar canal o sección..." autocomplete="off" />
+            </div>
+
+            <button id="check-signals-btn" class="chip-btn" type="button" title="Revisar canales online y offline">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.24 4.24 0 0 0-6 0zm-4-4l2 2a7.07 7.07 0 0 1 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+              <span id="check-signals-label">Señal</span>
+            </button>
+
+            <div class="dropdown-wrap">
+              <button id="icon-size-btn" class="chip-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Cambiar tamaño de iconos">
+                <svg viewBox="0 0 24 24" class="ic"><path d="M3 5v4h2V5h4V3H5c-1.1 0-2 .9-2 2zm2 10H3v4c0 1.1.9 2 2 2h4v-2H5v-4zm14 4h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zm0-16h-4v2h4v4h2V5c0-1.1-.9-2-2-2z"/></svg>
+                <span id="icon-size-label">Mediano</span>
+              </button>
+              <div id="icon-size-menu" class="dropdown-menu hidden" role="menu">
+                <button type="button" class="dropdown-item" data-size="small" role="menuitem">Pequeño</button>
+                <button type="button" class="dropdown-item" data-size="medium" role="menuitem">Mediano</button>
+                <button type="button" class="dropdown-item" data-size="large" role="menuitem">Grande</button>
+              </div>
+            </div>
+
+            <button id="open-multiview-btn" class="chip-btn chip-accent" type="button" title="Abrir Multivista">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg>
+              <span>Multivista</span>
+            </button>
+
+            <button id="install-pwa-btn" class="chip-btn chip-install hidden" type="button" title="Instalar Miptv">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+              <span>Instalar</span>
+            </button>
+
+            <button id="refresh-btn" class="icon-pill icon-pill-sm" type="button" title="Actualizar lista" aria-label="Actualizar lista">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            </button>
+
+            <button id="settings-btn" class="icon-pill icon-pill-sm" type="button" title="Configurar fuente privada" aria-label="Configurar fuente privada">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.49.49 0 0 0-.49-.41h-3.84a.49.49 0 0 0-.49.41l-.36 2.54c-.58.23-1.12.54-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.7 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.4 1.04.71 1.62.94l.36 2.54c.05.24.25.41.49.41h3.84c.24 0 .44-.17.49-.41l.36-2.54c.58-.23 1.12-.54 1.62-.94l2.39.96c.25.1.54 0 .68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg>
+            </button>
+
+            <button id="disclaimer-btn" class="icon-pill icon-pill-sm" type="button" title="Aviso importante" aria-label="Aviso importante">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M11 7h2v2h-2V7zm0 4h2v6h-2v-6zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="status-banner" class="status-banner hidden" role="status">
+          <span id="status-banner-text"></span>
+          <button id="status-banner-close" class="banner-close" type="button" aria-label="Cerrar">×</button>
+        </div>
+
+        <main class="catalog-layout">
+          <aside id="sections-nav" class="sections-nav" aria-label="Categorías"></aside>
+          <section class="channels-pane">
+            <div id="empty-state" class="empty-state hidden">
+              <img src="./icons/icon-192.png" alt="Miptv" class="empty-logo" />
+              <h2 id="empty-title" class="empty-title">Configura tu fuente privada</h2>
+              <p id="empty-body" class="empty-body">Ingresa el enlace de tu lista M3U/M3U8 (por ejemplo desde tu GitHub privado) o carga un archivo local. Tus credenciales se guardan únicamente en este navegador.</p>
+              <div class="empty-actions">
+                <button id="empty-config-btn" class="btn btn-primary" type="button">Configurar lista</button>
+                <button id="empty-retry-btn" class="btn btn-secondary hidden" type="button">Reintentar</button>
+              </div>
+            </div>
+            <div id="channels-grid" class="channels-grid size-medium"></div>
+          </section>
+        </main>
+      </section>
+
+      <!-- Player View -->
+      <section id="player-view" class="player-view hidden" aria-label="Reproductor">
+        <div id="player-grid" class="player-grid layout-single"></div>
+
+        <!-- Channel OSD (brief bottom-left pill) -->
+        <div id="channel-osd" class="channel-osd hidden" aria-live="polite"></div>
+
+        <!-- Translucent Side Channel Drawer (UNDER top HUD bar so top buttons stay clickable) -->
+        <div id="drawer-backdrop" class="drawer-backdrop hidden">
+          <aside id="channel-drawer" class="channel-drawer" role="dialog" aria-label="Listado de canales">
+            <div class="drawer-header">
+              <span id="drawer-title" class="drawer-title">Elegir canal</span>
+              <div class="drawer-header-actions">
+                <button id="drawer-search-toggle" class="icon-pill icon-pill-xs" type="button" title="Buscar" aria-label="Buscar canal">
+                  <svg viewBox="0 0 24 24" class="ic"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79L20 21.5 21.5 20l-6-6zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                </button>
+                <button id="drawer-close-btn" class="icon-pill icon-pill-xs" type="button" title="Cerrar" aria-label="Cerrar listado">×</button>
+              </div>
+            </div>
+            <input id="drawer-search-input" class="drawer-search hidden" type="search" placeholder="Buscar canal o sección..." autocomplete="off" />
+            <div id="drawer-sections" class="drawer-sections"></div>
+            <div id="drawer-list" class="drawer-list"></div>
+          </aside>
+        </div>
+
+        <!-- Top Floating HUD Bar (ABOVE drawer scrim so all buttons stay sharp and clickable) -->
+        <header id="player-hud" class="player-hud hidden">
+          <div class="hud-row">
+            <div class="hud-group">
+              <button id="hud-back-btn" class="hud-btn" type="button" title="Volver al catálogo">
+                <svg viewBox="0 0 24 24" class="ic"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <span>Miptv</span>
+              </button>
+              <button id="hud-channels-btn" class="hud-btn" type="button" title="Mostrar u ocultar listado de canales">
+                <svg viewBox="0 0 24 24" class="ic"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
+                <span id="hud-channels-label">Canales</span>
+              </button>
+            </div>
+
+            <div class="hud-group hud-scroll">
+              <button id="hud-zoom-btn" class="hud-btn" type="button" title="Zoom de video">1.0x</button>
+              <button id="hud-aspect-btn" class="hud-btn" type="button" title="Relación de aspecto">Orig</button>
+              <button id="hud-layout-single" class="hud-btn" data-layout="single" type="button">1x</button>
+              <button id="hud-layout-pip" class="hud-btn" data-layout="pip" type="button">PiP</button>
+              <button id="hud-layout-dual" class="hud-btn" data-layout="dual" type="button">2x</button>
+              <button id="hud-layout-quad" class="hud-btn" data-layout="quad" type="button">4x</button>
+              <button id="hud-native-pip-btn" class="hud-btn hud-icon" type="button" title="PiP del navegador" aria-label="PiP del navegador">
+                <svg viewBox="0 0 24 24" class="ic"><path d="M19 7h-8v6h8V7zm2-4H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
+              </button>
+              <button id="hud-mute-btn" class="hud-btn hud-icon" type="button" title="Silenciar / activar audio" aria-label="Audio">
+                <svg id="hud-mute-icon" viewBox="0 0 24 24" class="ic"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+              </button>
+              <button id="hud-reload-btn" class="hud-btn hud-icon" type="button" title="Recargar señal de video (R)" aria-label="Recargar señal de video">
+                <svg viewBox="0 0 24 24" class="ic"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+              </button>
+              <button id="hud-refresh-btn" class="hud-btn hud-icon" type="button" title="Actualizar lista de canales" aria-label="Actualizar lista de canales">
+                <svg viewBox="0 0 24 24" class="ic"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+              </button>
+              <button id="hud-hide-btn" class="hud-btn hud-icon" type="button" title="Ocultar menú" aria-label="Ocultar menú">
+                <svg viewBox="0 0 24 24" class="ic"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="hud-sub-row">
+            <div id="hud-tech-pill" class="hud-tech-pill hidden"></div>
+            <div class="hud-hint">Enter: opciones + canales • ▲▼: canal/ventana • R: recargar</div>
+          </div>
+        </header>
+      </section>
+
+      <!-- Settings Modal (Private Source stored strictly in browser localStorage) -->
+      <div id="settings-modal" class="centered-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h2 id="settings-title" class="modal-title">Fuente privada de Miptv</h2>
+            <button id="settings-close-btn" class="icon-pill icon-pill-xs" type="button" aria-label="Cerrar">×</button>
+          </div>
+          <p class="modal-body small">Todo se guarda solo en tu navegador (<code>localStorage</code>). Nunca se incluye tu token en el código ni en GitHub.</p>
+
+          <form id="settings-form" class="form-stack">
+            <label class="field">
+              <span>URL de lista M3U / M3U8 (GitHub o directa)</span>
+              <input id="input-playlist-url" type="url" placeholder="https://raw.githubusercontent.com/usuario/repo/main/lista.m3u" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span>Token de GitHub opcional (solo lectura para repo privado)</span>
+              <input id="input-github-token" type="password" placeholder="github_pat_..." autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span>URL de interruptor remoto (opcional: remote_config.json)</span>
+              <input id="input-config-url" type="url" placeholder="Se detecta junto a la lista si lo dejas vacío" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span>Proxy CORS opcional (ej. tu Cloudflare Worker)</span>
+              <input id="input-cors-proxy" type="url" placeholder="https://mi-worker.workers.dev/?url=" autocomplete="off" />
+            </label>
+
+            <div class="form-divider">o carga una lista directamente</div>
+
+            <div class="local-import-row">
+              <label class="btn btn-secondary file-btn">
+                <span>Subir archivo .m3u</span>
+                <input id="input-m3u-file" type="file" accept=".m3u,.m3u8,text/plain" hidden />
+              </label>
+              <button id="clear-data-btn" class="btn btn-danger-ghost" type="button">Borrar datos</button>
+            </div>
+
+            <div class="modal-actions">
+              <button type="submit" class="btn btn-primary">Guardar y cargar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Disclaimer Modal -->
+      <div id="disclaimer-modal" class="centered-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
+        <div class="modal-card compact-card">
+          <img src="./icons/icon-192.png" alt="Miptv" class="modal-logo" />
+          <h2 id="disclaimer-title" class="modal-title">Aviso importante — Miptv</h2>
+          <p class="modal-body">Miptv es únicamente un reproductor multimedia. Esta aplicación no aloja, almacena ni transmite contenido propio; solo reproduce enlaces de tu lista configurada.</p>
+          <button id="disclaimer-accept-btn" class="btn btn-primary" type="button">Entendido y continuar</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
